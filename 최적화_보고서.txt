@@ -1,0 +1,53 @@
+﻿수원초 게임 GitHub Pages 고속 로딩 패키지
+============================================================
+
+변경 구조:
+- 기존: 이미지/음악이 모두 들어간 40MB 단일 HTML
+- 변경: 가벼운 index.html + assets/images + assets/audio
+- 접속 직후 로딩 화면 표시
+- 첫 화면 필수 이미지 우선 로딩
+- 나머지 이미지는 뒤에서 순차 로딩
+- 오디오는 모바일 정책 때문에 실제 재생 시점에 로딩
+
+기존 HTML 크기: 39.95 MB
+새 index.html 크기: 107.3 KB
+분리 전 asset 원본 총합: 29.89 MB
+분리 후 asset 총합: 16.96 MB
+
+Asset 변환 내역:
+- bgGate: image/png, 3420.4 KB → 210.3 KB, assets/images/bg_gate.webp
+- bgGym: image/png, 3082.3 KB → 109.4 KB, assets/images/bg_gym.webp
+- bgScience: image/png, 3022.7 KB → 131.9 KB, assets/images/bg_science.webp
+- bgPrincipal: image/png, 3069.2 KB → 149.3 KB, assets/images/bg_principal.webp
+- damimNormal: image/png, 54.1 KB → 54.1 KB, assets/images/damim_normal.png
+- damimWarn: image/png, 68.9 KB → 68.9 KB, assets/images/damim_warn.png
+- damimAngry: image/png, 109.0 KB → 109.0 KB, assets/images/damim_angry.png
+- peNormal: image/png, 80.4 KB → 80.4 KB, assets/images/pe_normal.png
+- peWarn: image/png, 125.2 KB → 125.2 KB, assets/images/pe_warn.png
+- peAngry: image/png, 174.5 KB → 174.5 KB, assets/images/pe_angry.png
+- scienceNormal: image/png, 105.7 KB → 105.7 KB, assets/images/science_normal.png
+- scienceWarn: image/png, 103.5 KB → 103.5 KB, assets/images/science_warn.png
+- scienceAngry: image/png, 96.4 KB → 96.4 KB, assets/images/science_angry.png
+- principalNormal: image/png, 90.9 KB → 90.9 KB, assets/images/principal_normal.png
+- principalWarn: image/png, 122.6 KB → 122.6 KB, assets/images/principal_warn.png
+- principalAngry: image/png, 283.6 KB → 283.6 KB, assets/images/principal_angry.png
+- kimNormal: image/png, 65.2 KB → 65.2 KB, assets/images/kim_normal.png
+- kimSurprise: image/png, 76.1 KB → 76.1 KB, assets/images/kim_surprise.png
+- kimChikorita: image/png, 61.8 KB → 61.8 KB, assets/images/kim_chikorita.png
+- endingDamim: image/png, 585.5 KB → 120.5 KB, assets/images/ending_damim.webp
+- endingPE: image/png, 80.6 KB → 24.4 KB, assets/images/ending_pe.webp
+- endingScience: image/png, 92.9 KB → 26.6 KB, assets/images/ending_science.webp
+- endingPrincipal: image/png, 306.1 KB → 65.0 KB, assets/images/ending_principal.webp
+- endingHappy: image/png, 451.6 KB → 63.7 KB, assets/images/ending_happy.webp
+- restartButton: image/png, 36.2 KB → 7.6 KB, assets/images/restart_button.webp
+- bgmStart: audio/mpeg, 2342.8 KB → 2342.8 KB, assets/audio/bgm_start.mp3
+- bgmCalm: video/mp4, 3215.7 KB → 3215.7 KB, assets/audio/bgm_calm.mp4
+- bgmQuiz: audio/mpeg, 3188.6 KB → 3188.6 KB, assets/audio/bgm_quiz.mp3
+- bgmHappy: audio/mpeg, 3159.8 KB → 3159.8 KB, assets/audio/bgm_happy.mp3
+- sfxDialog: audio/mpeg, 50.6 KB → 50.6 KB, assets/audio/sfx_dialog.mp3
+- sfxHint: audio/mpeg, 50.6 KB → 50.6 KB, assets/audio/sfx_hint.mp3
+- sfxFail: audio/mpeg, 62.0 KB → 62.0 KB, assets/audio/sfx_fail.mp3
+- sfxTick: audio/mpeg, 2535.0 KB → 2535.0 KB, assets/audio/sfx_tick.mp3
+- sfxSurprise: audio/mpeg, 36.0 KB → 36.0 KB, assets/audio/sfx_surprise.mp3
+- sfxCheer: audio/mpeg, 138.8 KB → 138.8 KB, assets/audio/sfx_cheer.mp3
+- sfxParty: audio/mpeg, 58.8 KB → 58.8 KB, assets/audio/sfx_party.mp3
