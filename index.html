@@ -1007,6 +1007,91 @@
     transition: width .25s ease;
   }
 
+
+  /* final v20 stable mobile audio gate */
+  .preload-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255,255,255,.22), transparent 34%),
+      linear-gradient(180deg, #e7f5ee 0%, #bcd8cc 100%);
+    color: #17392e;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .preload-screen.hidden {
+    display: none !important;
+  }
+
+  .preload-card {
+    width: min(86vw, 360px);
+    border: 4px solid rgba(255,255,255,.96);
+    border-radius: 28px;
+    background: rgba(255,255,255,.88);
+    box-shadow: 0 12px 0 rgba(0,0,0,.15);
+    padding: 28px 22px;
+  }
+
+  .preload-title {
+    font-size: 31px;
+    font-weight: 1000;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  .preload-text {
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1.45;
+  }
+
+  .preload-bar {
+    width: 100%;
+    height: 14px;
+    margin-top: 18px;
+    border-radius: 999px;
+    background: rgba(0,0,0,.12);
+    overflow: hidden;
+  }
+
+  .preload-fill {
+    width: 8%;
+    height: 100%;
+    border-radius: 999px;
+    background: #ffcf54;
+    transition: width .25s ease;
+  }
+
+  .preload-start-btn {
+    display: none;
+    margin: 18px auto 0;
+    border: 4px solid #ffffff;
+    border-radius: 999px;
+    background: #ffcf54;
+    color: #17392e;
+    font-size: 18px;
+    font-weight: 1000;
+    padding: 13px 22px;
+    box-shadow: 0 5px 0 rgba(0,0,0,.18);
+    cursor: pointer;
+  }
+
+  .preload-start-btn.visible {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .preload-start-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 rgba(0,0,0,.18);
+  }
+
 </style>
 </head>
 <body>
@@ -1017,6 +1102,7 @@
       <div class="preload-title">수원초 게임</div>
       <div id="preloadText" class="preload-text">로딩중...</div>
       <div class="preload-bar"><div id="preloadFill" class="preload-fill"></div></div>
+      <button id="preloadStartBtn" class="preload-start-btn" type="button" onclick="startAfterPreloadTap(event)">터치해서 시작</button>
     </div>
   </div>
 
@@ -1090,7 +1176,7 @@
     </div>
   </div>
 
-  <audio id="bgmAudio" loop autoplay playsinline preload="none"></audio>
+  <audio id="bgmAudio" loop playsinline preload="none"></audio>
   <audio id="sfxDialogue"></audio>
   <audio id="sfxCorrect"></audio>
   <audio id="sfxWrong"></audio>
@@ -1131,9 +1217,11 @@ let currentCharacterRenderKey = "";
 let currentQuizTeacherEmotion = "";
 
 
+
 const preloadScreen = document.getElementById("preloadScreen");
 const preloadText = document.getElementById("preloadText");
 const preloadFill = document.getElementById("preloadFill");
+const preloadStartBtn = document.getElementById("preloadStartBtn");
 
 const PRELOAD_ASSET_KEYS = [
   "bgGate",
@@ -1170,12 +1258,40 @@ async function runInitialPreload() {
     setPreloadProgress(done, total, "첫 화면을 불러오는 중...");
   }
 
-  setPreloadProgress(total, total, "준비 완료");
-  await new Promise(resolve => setTimeout(resolve, 250));
+  setPreloadProgress(total, total, "준비 완료. 아래 버튼을 눌러 시작하세요.");
+  if (preloadStartBtn) preloadStartBtn.classList.add("visible");
 }
 
 function hidePreloadScreen() {
   if (preloadScreen) preloadScreen.classList.add("hidden");
+}
+
+async function startAfterPreloadTap(event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+  }
+
+  audioUnlocked = true;
+  mode = "start";
+
+  const gate = document.getElementById("audioGate");
+  if (gate) gate.style.display = "none";
+  document.querySelectorAll("#startScreen .locked").forEach(el => el.classList.remove("locked"));
+
+  bgmAudio.src = AUDIO.bgmStart;
+  bgmAudio.loop = true;
+  bgmAudio.volume = 0.3;
+  bgmAudio.muted = muted;
+
+  try {
+    if (!muted) await bgmAudio.play();
+    hidePreloadScreen();
+  } catch (e) {
+    if (preloadText) preloadText.textContent = "음악 재생을 위해 한 번 더 터치해 주세요.";
+    if (preloadStartBtn) preloadStartBtn.textContent = "다시 터치해서 시작";
+  }
 }
 
 const startScreen = document.getElementById("startScreen");
@@ -1386,27 +1502,7 @@ function updateMusicButtons() {
 }
 
 function unlockStartAudio(event) {
-  if (event) {
-    event.preventDefault();
-    event.stopPropagation();
-    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-  }
-
-  audioUnlocked = true;
-  mode = "start";
-
-  const gate = document.getElementById("audioGate");
-  if (gate) gate.style.display = "none";
-
-  document.querySelectorAll("#startScreen .locked").forEach(el => el.classList.remove("locked"));
-
-  if (muted) return;
-
-  bgmAudio.src = AUDIO.bgmStart;
-  bgmAudio.loop = true;
-  bgmAudio.volume = 0.3;
-  bgmAudio.muted = false;
-  bgmAudio.play().catch(() => {});
+  return startAfterPreloadTap(event);
 }
 
 function armStartMusicFallback() {
@@ -1877,13 +1973,14 @@ async function init() {
 
   setPanel("dialogue");
   updateMusicButtons();
-  mode = "start";
+  mode = "loading";
   audioUnlocked = false;
 
   try {
     await runInitialPreload();
   } catch (e) {
-    // 일부 이미지 로딩이 실패해도 시작 화면으로 넘어간다.
+    setPreloadProgress(1, 1, "준비 완료. 아래 버튼을 눌러 시작하세요.");
+    if (preloadStartBtn) preloadStartBtn.classList.add("visible");
   }
 
   setBackgroundByKey("bgGate");
@@ -1893,8 +1990,8 @@ async function init() {
   bgmAudio.volume = 0.3;
   bgmAudio.muted = muted;
 
-  armStartMusicFallback();
-  hidePreloadScreen();
+  // 모바일 자동재생 방지를 위해 여기서는 음악을 재생하지 않는다.
+  // 반드시 startAfterPreloadTap()의 실제 터치 이벤트 안에서만 play()를 호출한다.
 }
 
 document.addEventListener("DOMContentLoaded", init);
