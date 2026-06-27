@@ -1092,10 +1092,38 @@
     box-shadow: 0 3px 0 rgba(0,0,0,.18);
   }
 
+
+  /* final v21 player count tracker - admin stats overlay */
+  .counter-stats-panel {
+    position: fixed;
+    left: 10px;
+    top: 10px;
+    z-index: 12000;
+    display: none;
+    max-width: min(92vw, 360px);
+    border: 3px solid rgba(255,255,255,.95);
+    border-radius: 16px;
+    background: rgba(20, 35, 30, .86);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.35;
+    padding: 10px 12px;
+    box-shadow: 0 6px 0 rgba(0,0,0,.18);
+    pointer-events: none;
+  }
+
+  .counter-stats-panel.visible {
+    display: block;
+  }
+
 </style>
 </head>
 <body>
 <div class="app">
+
+  <div id="counterStatsPanel" class="counter-stats-panel">누적 플레이 횟수 확인 중...</div>
+
 
   <div id="preloadScreen" class="preload-screen">
     <div class="preload-card">
@@ -1292,6 +1320,54 @@ async function startAfterPreloadTap(event) {
     if (preloadText) preloadText.textContent = "음악 재생을 위해 한 번 더 터치해 주세요.";
     if (preloadStartBtn) preloadStartBtn.textContent = "다시 터치해서 시작";
   }
+}
+
+
+const GAME_COUNTER_KEY = "suwon_school_game_gooooooggle_suwon_school_game_player_start_v1";
+const GAME_COUNTER_HIT_URL = "https://countapi.mileshilliard.com/api/v1/hit/" + GAME_COUNTER_KEY;
+const GAME_COUNTER_GET_URL = "https://countapi.mileshilliard.com/api/v1/get/" + GAME_COUNTER_KEY;
+const GAME_COUNTER_SESSION_KEY = "suwon_school_game_player_counted_v1";
+
+function trackPlayerStartOnce() {
+  // 실제 게임 시작 버튼을 누른 세션만 1회 집계한다.
+  // 외부 카운터가 실패해도 게임 진행에는 영향이 없게 한다.
+  try {
+    if (sessionStorage.getItem(GAME_COUNTER_SESSION_KEY) === "1") return;
+    sessionStorage.setItem(GAME_COUNTER_SESSION_KEY, "1");
+
+    fetch(GAME_COUNTER_HIT_URL, {
+      method: "GET",
+      cache: "no-store",
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {
+    try {
+      fetch(GAME_COUNTER_HIT_URL, { method: "GET", cache: "no-store" }).catch(() => {});
+    } catch (e2) {}
+  }
+}
+
+function maybeShowCounterStats() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has("stats")) return;
+
+    const panel = document.getElementById("counterStatsPanel");
+    if (!panel) return;
+
+    panel.classList.add("visible");
+    panel.textContent = "누적 플레이 횟수 확인 중...";
+
+    fetch(GAME_COUNTER_GET_URL, { method: "GET", cache: "no-store" })
+      .then(response => response.json())
+      .then(data => {
+        const value = data && typeof data.value !== "undefined" ? data.value : "확인 불가";
+        panel.textContent = "누적 플레이 시작 횟수: " + value + "회";
+      })
+      .catch(() => {
+        panel.textContent = "누적 플레이 횟수 확인 실패";
+      });
+  } catch (e) {}
 }
 
 const startScreen = document.getElementById("startScreen");
@@ -1610,6 +1686,7 @@ function setPanel(type) {
 
 function startGame(event) {
   if (event) event.stopPropagation();
+  trackPlayerStartOnce();
   setEndingCleanMode(false);
   stopBgm();
   playGameBgm("calm");
@@ -1970,6 +2047,7 @@ function restartGame(event) {
 async function init() {
   document.getElementById("startTitle").textContent = GAME.title;
   document.getElementById("startSubtitle").innerHTML = GAME.subtitle.join("<br>");
+  maybeShowCounterStats();
 
   setPanel("dialogue");
   updateMusicButtons();
